@@ -1,0 +1,16 @@
+# Secrets: never commit your real database password
+server/.env
+
+# Python
+server/.venv/
+__pycache__/
+*.pyc
+
+# Node / React
+client/node_modules/
+client/dist/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
