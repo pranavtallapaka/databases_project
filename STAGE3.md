@@ -8,7 +8,7 @@ Each concept also has a demo script you can run on camera (`server/demo_*.py`).
 
 ---
 
-## 1. SQL injection protection (7%)
+## 1. SQL injection protection 
 
 **Method: parameterized queries through SQLAlchemy, plus input validation.**
 
@@ -39,7 +39,7 @@ Each concept also has a demo script you can run on camera (`server/demo_*.py`).
 
 ---
 
-## 2. Indexes (6%)
+## 2. Indexes 
 
 MySQL automatically indexes every PRIMARY KEY and UNIQUE column. The indexes below are the ones
 I added, plus the automatic ones the app relies on. "Verified" means `server/demo_indexes.py`
@@ -78,7 +78,7 @@ what your own run prints.)
 
 ---
 
-## 3. Transactions, concurrent access, and isolation level (6%)
+## 3. Transactions, concurrent access, and isolation level
 
 **Isolation level: `REPEATABLE READ`**, set for every connection in `app.py`:
 `app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"isolation_level": "REPEATABLE READ"}`.
@@ -131,19 +131,33 @@ so a sighting can never end up saved without its observers, or the other way rou
 
 ---
 
-## 4. AI usage (6%)
+## AI Usage
 
-*Required by the course policy, and it must also be discussed in the video. **Rewrite this in your
-own words so it describes what you actually did.***
+**Tools used:** Claude (Anthropic), used through the Claude app.
 
-- **Tool used:** Claude (Anthropic).
-- **What it helped with:** a first draft of the schema and sample data, the Flask/SQLAlchemy routes
-  and models, the React components, the Stage 3 concurrency handling (row locks, version check,
-  isolation level), the demo scripts, and explanations of error messages. It also helped me debug a
-  connection error caused by an `@` in my MySQL password.
-- **How I verified and changed it:** *(fill in: e.g. ran every feature and demo script myself,
-  checked `with_for_update()`, isolation levels and EXPLAIN output against the SQLAlchemy and MySQL
-  docs, changed X, fixed Y...)*
+**What AI assisted with**
+- Drafting the initial database schema (tables, keys, constraints, indexes) and the sample data in `seed.sql`.
+- Generating a first version of the Flask + SQLAlchemy backend (`app.py`, `models.py`) and the React frontend components.
+- Stage 3 features: the row locking (`SELECT ... FOR UPDATE`), the version-number check for concurrent edits, the explicit REPEATABLE READ isolation level, and the three demo scripts (`demo_sql_injection.py`, `demo_indexes.py`, `demo_concurrency.py`).
+- Explaining error messages and setup steps (installing MySQL with Homebrew, running the project in PyCharm).
+- Drafting the database design write-up and this project's documentation.
+
+**What I decided and did myself**
+- Chose the stack: Python, Flask, SQLAlchemy and React with MySQL. The first draft used Node/Express, and I had it switched to Flask.
+- Set up MySQL, the virtual environment and the project on my own machine, and ran every part of the app myself.
+- Debugged a connection failure: the app crashed because my MySQL password contained an `@`, which broke the connection URL. I traced it using the error output, and the fix was to build the URL with SQLAlchemy's `URL.create()`, which escapes special characters.
+- Chose which filters the report has: date range, park, species, conservation status, and a min/max animal count range.
+
+**How I verified the AI-generated output**
+- Tested every feature through the UI: adding, editing and deleting sightings, every report filter, and the before/after report numbers.
+- Ran all three demo scripts against my own MySQL database and checked the results directly in MySQL (e.g. `SELECT * FROM sighting_observers`).
+- Tested concurrent edits with two browser tabs to confirm a stale save is rejected.
+- Checked the concurrency, locking and index design against the official documentation:
+  - MySQL 8.0 Reference Manual, "Transaction Isolation Levels": confirmed REPEATABLE READ gives each transaction a consistent snapshot, and that InnoDB's SERIALIZABLE turns plain SELECTs into locking reads. https://dev.mysql.com/doc/refman/8.0/en/innodb-transaction-isolation-levels.html
+  - MySQL 8.0 Reference Manual, "Locking Reads": confirmed `SELECT ... FOR UPDATE` locks the row until the transaction commits or rolls back. https://dev.mysql.com/doc/refman/8.0/en/innodb-locking-reads.html
+  - MySQL 8.0 Reference Manual, "How MySQL Uses Indexes": confirmed why MySQL may skip an index and scan the table when the table is small. https://dev.mysql.com/doc/refman/8.0/en/mysql-indexes.html
+  - SQLAlchemy 2.0 docs, `Select.with_for_update()`: confirmed it generates `SELECT ... FOR UPDATE` on MySQL. https://docs.sqlalchemy.org/en/20/core/selectable.html#sqlalchemy.sql.expression.Select.with_for_update
+- Read through all of the code so I can explain each part, including the transaction flow, the indexes and the injection protections.
 
 ---
 
